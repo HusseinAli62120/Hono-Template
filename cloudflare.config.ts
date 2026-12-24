@@ -1,18 +1,40 @@
-import { defineConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 
-export default defineConfig({
-  worker: {
-    name: "hono-template",
-    compatibilityDate: "2026-12-17",
-    entrypoint,
-    env: {
-      // Declare bindings here with `import { bindings, defineConfig } from 'cf/config'`.
-      // No options are needed for local development:
-      // MY_KV: bindings.kv(),
-      // MY_DB: bindings.d1(),
-      // MY_BUCKET: bindings.r2(),
-      // MY_VAR: bindings.text('my-variable'),
-    },
+const ENVIRONMENTS = {
+  development: {
+    workerName: "hono-template-dev",
+    appEnv: "development",
   },
+  staging: {
+    workerName: "hono-template-staging",
+    appEnv: "staging",
+  },
+  production: {
+    workerName: "hono-template",
+    appEnv: "production",
+  },
+} as const;
+
+// Get the three envrioment from the above object
+type EnvironmentName = keyof typeof ENVIRONMENTS;
+
+export default defineConfig(({ mode }) => {
+  // Check if the environment set is valid, and get it
+  const envName: EnvironmentName =
+    mode && mode in ENVIRONMENTS ? (mode as EnvironmentName) : "development";
+  const current = ENVIRONMENTS[envName];
+
+  return {
+    worker: {
+      name: current.workerName,
+      compatibilityDate: "2026-12-17",
+      entrypoint,
+      env: {
+        APP_ENV: bindings.text(current.appEnv),
+        DB: bindings.d1(),
+        JWT_SECRET: bindings.secret(),
+      },
+    },
+  };
 });

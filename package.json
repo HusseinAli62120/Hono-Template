@@ -2,9 +2,14 @@
   "name": "hono-template",
   "type": "module",
   "scripts": {
-    "dev": "cf dev",
-    "build": "cf build",
-    "deploy": "cf deploy",
+    "dev": "cf dev --mode development",
+    "dev:staging": "cf dev --mode staging",
+    "dev:prod": "cf dev --mode production",
+    "build": "cf build --mode production",
+    "build:dev": "cf build --mode development",
+    "build:staging": "cf build --mode staging",
+    "deploy:staging": "cf deploy --mode staging",
+    "deploy:prod": "cf deploy --mode production",
     "typecheck": "cf workers types && tsc"
   },
   "dependencies": {
