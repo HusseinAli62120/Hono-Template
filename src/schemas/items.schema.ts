@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+// Mock schema for items, used in controllers to validate the request params/body
 export const itemIdParamSchema = z.object({
   id: z.string().min(1, "Item ID is required"),
 });

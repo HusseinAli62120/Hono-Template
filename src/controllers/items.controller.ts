@@ -1,13 +1,27 @@
+import { createDb } from "../db/index.ts";
+import { users } from "../db/schema.ts";
 import { factory } from "../lib/factory.ts";
 import {
   createItemSchema,
   itemIdParamSchema,
 } from "../schemas/items.schema.ts";
 
-export const listItems = factory.defineHandler((c) => {
+export const listItems = factory.defineHandler(async (c) => {
+  const db = createDb(c.env.DB);
+  const rows = await db
+    .select({
+      id: users.id,
+      userName: users.userName,
+      role: users.role,
+      createdAt: users.createdAt,
+      updatedAt: users.updatedAt,
+    })
+    .from(users)
+    .all();
+
   return c.json({
     ok: true,
-    data: [],
+    data: rows,
   });
 });
 
