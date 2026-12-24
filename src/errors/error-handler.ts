@@ -6,12 +6,17 @@ import { AppError, type ErrorCode } from "./app-error.ts";
 
 interface StandardSchemaIssue {
   message: string;
-  path?: ReadonlyArray<PropertyKey | { key: PropertyKey }>;
+  path?: ReadonlyArray<PropertyKey | { key: PropertyKey }> | string;
+}
+
+interface SlotValidationFailure {
+  slot: string;
+  issues: ReadonlyArray<StandardSchemaIssue>;
 }
 
 function hasValidationIssues(
   cause: unknown,
-): cause is { issues: ReadonlyArray<StandardSchemaIssue> } {
+): cause is { issues: ReadonlyArray<StandardSchemaIssue | SlotValidationFailure> } {
   return (
     typeof cause === "object" &&
     cause !== null &&
@@ -20,10 +25,23 @@ function hasValidationIssues(
   );
 }
 
+function isSlotFailure(
+  item: StandardSchemaIssue | SlotValidationFailure,
+): item is SlotValidationFailure {
+  return (
+    typeof item === "object" &&
+    item !== null &&
+    "issues" in item &&
+    Array.isArray(item.issues)
+  );
+}
+
 function formatIssuePath(
-  path?: ReadonlyArray<PropertyKey | { key: PropertyKey }>,
+  path?: ReadonlyArray<PropertyKey | { key: PropertyKey }> | string,
 ): string | undefined {
-  if (!path || path.length === 0) return undefined;
+  if (!path) return undefined;
+  if (typeof path === "string") return path || undefined;
+  if (path.length === 0) return undefined;
   return path
     .map((segment) =>
       typeof segment === "object" && segment !== null && "key" in segment
@@ -71,7 +89,10 @@ export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
     const status = err.status as ContentfulStatusCode;
 
     if (hasValidationIssues(err.cause)) {
-      const issues = err.cause.issues.map((issue) => ({
+      const flatIssues = err.cause.issues.flatMap((entry) =>
+        isSlotFailure(entry) ? entry.issues : [entry],
+      );
+      const issues = flatIssues.map((issue) => ({
         path: formatIssuePath(issue.path),
         message: issue.message,
       }));
