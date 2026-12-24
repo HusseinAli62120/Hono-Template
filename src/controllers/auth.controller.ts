@@ -5,6 +5,7 @@ import { users } from "../db/schema.ts";
 import { ConflictError, UnauthorizedError } from "../errors/app-error.ts";
 import { factory } from "../lib/factory.ts";
 import { hashPassword, verifyPassword } from "../lib/password.ts";
+import { authMiddleware } from "../middleware/auth.ts";
 import { authSchema } from "../schemas/auth.schema.ts";
 
 const createTokens = async ({
@@ -138,5 +139,14 @@ export const login = factory.defineHandler({ json: authSchema })(async (
       accessToken: accessToken,
       refreshToken: refreshToken,
     },
+  });
+});
+
+export const me = factory.defineHandler(authMiddleware, (c) => {
+  const payload = c.get("jwtPayload");
+
+  return c.json({
+    ok: true,
+    data: payload,
   });
 });
