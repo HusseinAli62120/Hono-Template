@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import app from "../src/index.ts";
 import { createTestEnv } from "./helpers/test-env.ts";
 
-function jsonRequest(path: string, body: unknown, headers?: Record<string, string>) {
+function jsonRequest(
+  path: string,
+  body: unknown,
+  headers?: Record<string, string>,
+) {
   return new Request(`http://localhost${path}`, {
     method: "POST",
     headers: {
@@ -99,7 +103,10 @@ describe("Auth Endpoints", () => {
 
       const body = (await res.json()) as {
         ok: boolean;
-        error: { code: string; details: Array<{ path?: string; message: string }> };
+        error: {
+          code: string;
+          details: Array<{ path?: string; message: string }>;
+        };
       };
       expect(body.ok).toBe(false);
       expect(body.error.code).toBe("VALIDATION_ERROR");
@@ -134,7 +141,12 @@ describe("Auth Endpoints", () => {
       const body = (await res.json()) as {
         ok: boolean;
         data: {
-          user: { id: string; userName: string; role: string; password?: string };
+          user: {
+            id: string;
+            userName: string;
+            role: string;
+            password?: string;
+          };
           accessToken: string;
           refreshToken: string;
         };

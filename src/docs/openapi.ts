@@ -114,7 +114,8 @@ export function buildOpenApiSpec() {
       get: {
         tags: ["Health"],
         summary: "Health check",
-        description: "Returns service health status, environment, and timestamp.",
+        description:
+          "Returns service health status, environment, and timestamp.",
         responses: {
           "200": {
             description: "Service is healthy",

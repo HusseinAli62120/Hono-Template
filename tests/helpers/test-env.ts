@@ -28,8 +28,7 @@ function createD1Shim(sqlite: DatabaseSync): D1Database {
       async first<T = Record<string, unknown>>(colName?: string) {
         const prepared = sqlite.prepare(query);
         const row = prepared.get(...(params as never[])) as
-          | Record<string, unknown>
-          | undefined;
+          Record<string, unknown> | undefined;
         if (!row) return null;
         return (colName ? row[colName] : row) as T;
       },

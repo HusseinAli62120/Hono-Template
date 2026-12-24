@@ -14,9 +14,9 @@ interface SlotValidationFailure {
   issues: ReadonlyArray<StandardSchemaIssue>;
 }
 
-function hasValidationIssues(
-  cause: unknown,
-): cause is { issues: ReadonlyArray<StandardSchemaIssue | SlotValidationFailure> } {
+function hasValidationIssues(cause: unknown): cause is {
+  issues: ReadonlyArray<StandardSchemaIssue | SlotValidationFailure>;
+} {
   return (
     typeof cause === "object" &&
     cause !== null &&
