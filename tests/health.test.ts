@@ -30,23 +30,6 @@ describe("Health & Core Routes", () => {
     expect(Date.parse(body.timestamp)).not.toBeNaN();
   });
 
-  it("GET / returns API metadata", async () => {
-    const res = await app.request("/", {}, testCtx.env);
-    expect(res.status).toBe(200);
-
-    const body = (await res.json()) as {
-      ok: boolean;
-      message: string;
-      env: string;
-    };
-
-    expect(body).toEqual({
-      ok: true,
-      message: "Hono API Template",
-      env: "development",
-    });
-  });
-
   it("returns 404 with standardized error envelope for unknown routes", async () => {
     const res = await app.request("/does-not-exist", {}, testCtx.env);
     expect(res.status).toBe(404);

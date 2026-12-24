@@ -14,11 +14,14 @@
     "db:migrate:local": "drizzle-kit migrate",
     "db:migrate:remote": "cf d1 migrations apply",
     "db:studio": "drizzle-kit studio",
+    "openapi:generate": "node scripts/openapi.ts",
+    "openapi:check": "node scripts/openapi.ts --check",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "cf workers types && tsc"
   },
   "dependencies": {
+    "@hono/swagger-ui": "^0.6.5",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.0",
     "zod": "^4.6.7"
