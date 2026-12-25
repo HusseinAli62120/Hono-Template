@@ -33,7 +33,8 @@ export default defineConfig(({ mode }) => {
       env: {
         APP_ENV: bindings.text(current.appEnv),
         DB: bindings.d1(),
-        JWT_SECRET: bindings.secret(),
+        ACCESS_TOKEN_SECRET: bindings.secret(),
+        REFRESH_TOKEN_SECRET: bindings.secret(),
       },
     },
   };

@@ -284,5 +284,38 @@ describe("Auth Endpoints", () => {
       expect(body.ok).toBe(false);
       expect(body.error.code).toBe("UNAUTHORIZED");
     });
+
+    it("returns 401 UNAUTHORIZED when a refresh token is used instead of an access token", async () => {
+      const signupRes = await app.request(
+        jsonRequest("/auth/signup", {
+          userName: "alice",
+          password: "password123",
+        }),
+        undefined,
+        testCtx.env,
+      );
+      const signupBody = (await signupRes.json()) as {
+        data: { refreshToken: string };
+      };
+
+      const res = await app.request(
+        "/auth/me",
+        {
+          headers: {
+            Authorization: `Bearer ${signupBody.data.refreshToken}`,
+          },
+        },
+        testCtx.env,
+      );
+
+      expect(res.status).toBe(401);
+
+      const body = (await res.json()) as {
+        ok: boolean;
+        error: { code: string };
+      };
+      expect(body.ok).toBe(false);
+      expect(body.error.code).toBe("UNAUTHORIZED");
+    });
   });
 });

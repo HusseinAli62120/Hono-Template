@@ -4,5 +4,7 @@
 APP_ENV=development
 
 # JWT Secret
-JWT_SECRET=change-me-to-a-long-random-secret
+ACCESS_TOKEN_SECRET=change-me-to-a-long-random-secret
+
+REFRESH_TOKEN_SECRET=change-me-to-a-long-random-secret
 

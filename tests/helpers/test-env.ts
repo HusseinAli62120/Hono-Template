@@ -121,7 +121,8 @@ export function createTestEnv() {
 
   const env: Env = {
     APP_ENV: "development",
-    JWT_SECRET: "test-jwt-secret-for-vitest",
+    ACCESS_TOKEN_SECRET: "test-access-token-secret-for-vitest",
+    REFRESH_TOKEN_SECRET: "test-refresh-token-secret-for-vitest",
     DB: createD1Shim(sqlite),
   };
 

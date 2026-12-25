@@ -1,5 +1,4 @@
 import { eq } from "drizzle-orm";
-import { sign } from "hono/jwt";
 import { createDb } from "../db/index.ts";
 import { users } from "../db/schema.ts";
 import { ConflictError, UnauthorizedError } from "../errors/app-error.ts";
@@ -7,37 +6,7 @@ import { factory } from "../lib/factory.ts";
 import { hashPassword, verifyPassword } from "../lib/password.ts";
 import { authMiddleware } from "../middleware/auth.ts";
 import { authSchema } from "../schemas/auth.schema.ts";
-
-const createTokens = async ({
-  userId,
-  secret,
-}: {
-  userId: string;
-  secret: string;
-}) => {
-  const now = Math.floor(Date.now() / 1000);
-  const accessToken = await sign(
-    {
-      sub: userId,
-      iat: now,
-      exp: now + 60 * 60 * 24, // 24 hours
-    },
-    secret,
-    "HS256",
-  );
-
-  const refreshToken = await sign(
-    {
-      sub: userId,
-      iat: now,
-      exp: now + 60 * 60 * 24 * 7, // 7 days
-    },
-    secret,
-    "HS256",
-  );
-
-  return { accessToken, refreshToken };
-};
+import createTokens from "../utils/createTokens.ts";
 
 export const signup = factory.defineHandler({ json: authSchema })(async (
   c,
@@ -77,7 +46,8 @@ export const signup = factory.defineHandler({ json: authSchema })(async (
 
   const { accessToken, refreshToken } = await createTokens({
     userId: createdUser.id,
-    secret: c.env.JWT_SECRET,
+    accessTokenSecret: c.env.ACCESS_TOKEN_SECRET,
+    refreshTokenSecret: c.env.REFRESH_TOKEN_SECRET,
   });
 
   return c.json(
@@ -122,7 +92,8 @@ export const login = factory.defineHandler({ json: authSchema })(async (
 
   // Create the tokens
   const { accessToken, refreshToken } = await createTokens({
-    secret: c.env.JWT_SECRET,
+    accessTokenSecret: c.env.ACCESS_TOKEN_SECRET,
+    refreshTokenSecret: c.env.REFRESH_TOKEN_SECRET,
     userId: user.id,
   });
 
