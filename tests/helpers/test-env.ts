@@ -121,6 +121,7 @@ export function createTestEnv() {
 
   const env: Env = {
     APP_ENV: "development",
+    CORS_ORIGIN: "http://localhost:5173,http://localhost:3000",
     ACCESS_TOKEN_SECRET: "test-access-token-secret-for-vitest",
     REFRESH_TOKEN_SECRET: "test-refresh-token-secret-for-vitest",
     DB: createD1Shim(sqlite),

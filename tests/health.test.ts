@@ -42,4 +42,45 @@ describe("Health & Core Routes", () => {
     expect(body.ok).toBe(false);
     expect(body.error.code).toBe("NOT_FOUND");
   });
+
+  it("sets CORS headers for allowed origins and omits them for disallowed origins", async () => {
+    const allowedRes = await app.request(
+      "/health",
+      { headers: { Origin: "http://localhost:5173" } },
+      testCtx.env,
+    );
+    expect(allowedRes.headers.get("Access-Control-Allow-Origin")).toBe(
+      "http://localhost:5173",
+    );
+    expect(allowedRes.headers.get("Access-Control-Allow-Credentials")).toBe(
+      "true",
+    );
+
+    const blockedRes = await app.request(
+      "/health",
+      { headers: { Origin: "https://evil.example.com" } },
+      testCtx.env,
+    );
+    expect(blockedRes.headers.get("Access-Control-Allow-Origin")).toBeNull();
+  });
+
+  it("handles OPTIONS preflight requests for allowed origins", async () => {
+    const res = await app.request(
+      "/auth/login",
+      {
+        method: "OPTIONS",
+        headers: {
+          Origin: "http://localhost:5173",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "Content-Type, Authorization",
+        },
+      },
+      testCtx.env,
+    );
+
+    expect(res.status).toBe(204);
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe(
+      "http://localhost:5173",
+    );
+  });
 });

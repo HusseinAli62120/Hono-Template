@@ -5,14 +5,17 @@ const ENVIRONMENTS = {
   development: {
     workerName: "hono-template-dev",
     appEnv: "development",
+    corsOrigin: "http://localhost:5173,http://localhost:3000",
   },
   staging: {
     workerName: "hono-template-staging",
     appEnv: "staging",
+    corsOrigin: "https://staging.example.com",
   },
   production: {
     workerName: "hono-template",
     appEnv: "production",
+    corsOrigin: "https://example.com",
   },
 } as const;
 
@@ -32,6 +35,7 @@ export default defineConfig(({ mode }) => {
       entrypoint,
       env: {
         APP_ENV: bindings.text(current.appEnv),
+        CORS_ORIGIN: bindings.text(current.corsOrigin),
         DB: bindings.d1(),
         ACCESS_TOKEN_SECRET: bindings.secret(),
         REFRESH_TOKEN_SECRET: bindings.secret(),
