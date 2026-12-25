@@ -1,11 +1,12 @@
 import { eq } from "drizzle-orm";
+import { verify } from "hono/jwt";
 import { createDb } from "../db/index.ts";
 import { users } from "../db/schema.ts";
 import { ConflictError, UnauthorizedError } from "../errors/app-error.ts";
 import { factory } from "../lib/factory.ts";
 import { hashPassword, verifyPassword } from "../lib/password.ts";
 import { authMiddleware } from "../middleware/auth.ts";
-import { authSchema } from "../schemas/auth.schema.ts";
+import { authSchema, refreshSchema } from "../schemas/auth.schema.ts";
 import createTokens from "../utils/createTokens.ts";
 
 export const signup = factory.defineHandler({ json: authSchema })(async (
@@ -119,5 +120,54 @@ export const me = factory.defineHandler(authMiddleware, (c) => {
   return c.json({
     ok: true,
     data: payload,
+  });
+});
+
+export const refresh = factory.defineHandler({ json: refreshSchema })(async (
+  c,
+  { json },
+) => {
+  // Verify the refresh token
+  let payload: Record<string, unknown>;
+  try {
+    payload = await verify(
+      json.refreshToken,
+      c.env.REFRESH_TOKEN_SECRET,
+      "HS256",
+    );
+  } catch {
+    throw new UnauthorizedError("Invalid or expired refresh token");
+  }
+
+  // Check if it actually has an id
+  if (typeof payload.sub !== "string" || !payload.sub) {
+    throw new UnauthorizedError("Invalid refresh token payload");
+  }
+
+  // Check if the user still exists
+  const db = createDb(c.env.DB);
+  const user = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.id, payload.sub))
+    .get();
+
+  if (!user) {
+    throw new UnauthorizedError("User no longer exists");
+  }
+
+  // Generate tokens
+  const { accessToken, refreshToken } = await createTokens({
+    userId: user.id,
+    accessTokenSecret: c.env.ACCESS_TOKEN_SECRET,
+    refreshTokenSecret: c.env.REFRESH_TOKEN_SECRET,
+  });
+
+  return c.json({
+    ok: true,
+    data: {
+      accessToken,
+      refreshToken,
+    },
   });
 });

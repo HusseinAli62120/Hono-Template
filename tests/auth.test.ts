@@ -318,4 +318,116 @@ describe("Auth Endpoints", () => {
       expect(body.error.code).toBe("UNAUTHORIZED");
     });
   });
+
+  describe("POST /auth/refresh", () => {
+    it("returns 200 with a fresh token pair for a valid refresh token", async () => {
+      const signupRes = await app.request(
+        jsonRequest("/auth/signup", {
+          userName: "alice",
+          password: "password123",
+        }),
+        undefined,
+        testCtx.env,
+      );
+      const signupBody = (await signupRes.json()) as {
+        data: { user: { id: string }; refreshToken: string };
+      };
+
+      const res = await app.request(
+        jsonRequest("/auth/refresh", {
+          refreshToken: signupBody.data.refreshToken,
+        }),
+        undefined,
+        testCtx.env,
+      );
+
+      expect(res.status).toBe(200);
+
+      const body = (await res.json()) as {
+        ok: boolean;
+        data: { accessToken: string; refreshToken: string };
+      };
+      expect(body.ok).toBe(true);
+      expect(body.data.accessToken).toBeTruthy();
+      expect(body.data.refreshToken).toBeTruthy();
+
+      // Verify the newly issued access token works on GET /auth/me
+      const meRes = await app.request(
+        "/auth/me",
+        {
+          headers: {
+            Authorization: `Bearer ${body.data.accessToken}`,
+          },
+        },
+        testCtx.env,
+      );
+      expect(meRes.status).toBe(200);
+      const meBody = (await meRes.json()) as { data: { sub: string } };
+      expect(meBody.data.sub).toBe(signupBody.data.user.id);
+    });
+
+    it("returns 401 UNAUTHORIZED when an access token is sent as a refresh token", async () => {
+      const signupRes = await app.request(
+        jsonRequest("/auth/signup", {
+          userName: "alice",
+          password: "password123",
+        }),
+        undefined,
+        testCtx.env,
+      );
+      const signupBody = (await signupRes.json()) as {
+        data: { accessToken: string };
+      };
+
+      const res = await app.request(
+        jsonRequest("/auth/refresh", {
+          refreshToken: signupBody.data.accessToken,
+        }),
+        undefined,
+        testCtx.env,
+      );
+
+      expect(res.status).toBe(401);
+      const body = (await res.json()) as {
+        ok: boolean;
+        error: { code: string };
+      };
+      expect(body.ok).toBe(false);
+      expect(body.error.code).toBe("UNAUTHORIZED");
+    });
+
+    it("returns 401 UNAUTHORIZED for an invalid refresh token", async () => {
+      const res = await app.request(
+        jsonRequest("/auth/refresh", {
+          refreshToken: "invalid.refresh.token",
+        }),
+        undefined,
+        testCtx.env,
+      );
+
+      expect(res.status).toBe(401);
+      const body = (await res.json()) as {
+        ok: boolean;
+        error: { code: string };
+      };
+      expect(body.ok).toBe(false);
+      expect(body.error.code).toBe("UNAUTHORIZED");
+    });
+
+    it("returns 400 VALIDATION_ERROR when refreshToken is missing", async () => {
+      const res = await app.request(
+        jsonRequest("/auth/refresh", {}),
+        undefined,
+        testCtx.env,
+      );
+
+      expect(res.status).toBe(400);
+      const body = (await res.json()) as {
+        ok: boolean;
+        error: { code: string };
+      };
+      expect(body.ok).toBe(false);
+      expect(body.error.code).toBe("VALIDATION_ERROR");
+    });
+  });
 });

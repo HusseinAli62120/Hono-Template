@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { authSchema } from "../schemas/auth.schema.ts";
+import { authSchema, refreshSchema } from "../schemas/auth.schema.ts";
 import { createItemSchema } from "../schemas/items.schema.ts";
 
 function zodToOpenApiSchema(schema: z.ZodType) {
@@ -78,6 +78,48 @@ export function buildOpenApiSpec() {
               },
             },
           },
+          "401": errorResponseRef,
+        },
+      },
+    },
+    "/auth/refresh": {
+      post: {
+        tags: ["Auth"],
+        summary: "Refresh access and refresh tokens",
+        description:
+          "Verifies a valid refresh token and issues a new pair of access and refresh tokens.",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/RefreshInput" },
+            },
+          },
+        },
+        responses: {
+          "200": {
+            description: "Tokens refreshed",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    ok: { type: "boolean", example: true },
+                    data: {
+                      type: "object",
+                      properties: {
+                        accessToken: { type: "string" },
+                        refreshToken: { type: "string" },
+                      },
+                      required: ["accessToken", "refreshToken"],
+                    },
+                  },
+                  required: ["ok", "data"],
+                },
+              },
+            },
+          },
+          "400": errorResponseRef,
           "401": errorResponseRef,
         },
       },
@@ -258,6 +300,7 @@ export function buildOpenApiSpec() {
       },
       schemas: {
         AuthInput: zodToOpenApiSchema(authSchema),
+        RefreshInput: zodToOpenApiSchema(refreshSchema),
         CreateItemInput: zodToOpenApiSchema(createItemSchema),
         PublicUser: {
           type: "object",
