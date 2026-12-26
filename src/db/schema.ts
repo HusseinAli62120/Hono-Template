@@ -4,7 +4,7 @@ import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 export const users = sqliteTable("users", {
   id: text("id")
     .primaryKey()
-    .default(sql`(uuid())`),
+    .$defaultFn(() => crypto.randomUUID()),
   userName: text("user_name").notNull().unique(),
   password: text("password").notNull(),
   role: text("role", {

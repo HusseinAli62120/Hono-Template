@@ -128,6 +128,12 @@ export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
   console.error("[UnhandledError]", err);
 
   const isDev = c.env.APP_ENV === "development";
+  const devDetails =
+    isDev && err instanceof Error
+      ? err.cause instanceof Error
+        ? `${err.message} | Cause: ${err.cause.message}`
+        : err.message
+      : undefined;
 
   return c.json(
     {
@@ -135,7 +141,7 @@ export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
       error: {
         code: "INTERNAL_SERVER_ERROR" as ErrorCode,
         message: "An unexpected error occurred",
-        ...(isDev && err instanceof Error ? { details: err.message } : {}),
+        ...(devDetails ? { details: devDetails } : {}),
       },
     },
     500,
