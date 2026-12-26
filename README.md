@@ -44,6 +44,10 @@ A production-ready backend template built with **Hono v5** on **Cloudflare Worke
 ### Prerequisites
 
 - **Node.js 24+** (uses built-in `node:sqlite` for tests and native TypeScript execution for scripts)
+- **Windows:** If not already installed, you may need the Microsoft Visual C++ Redistributable (x64) for `workerd`:
+  ```powershell
+  winget install Microsoft.VCRedist.2015+.x64
+  ```
 
 ### 1. Install dependencies
 
